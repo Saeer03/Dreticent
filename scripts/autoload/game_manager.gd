@@ -7,6 +7,8 @@ signal run_started
 signal run_ended(final_score: int)
 signal score_changed(score: int)
 signal talk_changed(value: float, max_value: float)
+## Headphones on: seconds of silence left (0 when they come off).
+signal headphones_changed(seconds_left: float)
 
 enum State { IDLE, PLAYING, OVER }
 
@@ -20,6 +22,7 @@ var best_score: int = 0
 
 var _meter: TalkMeter
 var _last_score: int = -1
+var _mute_left: float = 0.0
 
 
 func _ready() -> void:
@@ -33,6 +36,9 @@ func _process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	elapsed += delta
+	if _mute_left > 0.0:
+		_mute_left = maxf(_mute_left - delta, 0.0)
+		headphones_changed.emit(_mute_left)
 	var current := score()
 	if current != _last_score:
 		_last_score = current
@@ -44,6 +50,7 @@ func start_run() -> void:
 	_meter = TalkMeter.new(config.talk_max)
 	elapsed = 0.0
 	_last_score = -1
+	_mute_left = 0.0
 	state = State.PLAYING
 	run_started.emit()
 	talk_changed.emit(_meter.value, _meter.max_value)
@@ -78,6 +85,18 @@ func reduce_talk(amount: float) -> void:
 		return
 	_meter.reduce(amount)
 	talk_changed.emit(_meter.value, _meter.max_value)
+
+
+## Headphones on: NPCs and phones stay quiet for [param duration] seconds.
+func start_headphones(duration: float) -> void:
+	if state != State.PLAYING:
+		return
+	_mute_left = maxf(_mute_left, duration)
+	headphones_changed.emit(_mute_left)
+
+
+func is_talk_muted() -> bool:
+	return _mute_left > 0.0
 
 
 ## Instant restart: unpause and reload the current scene, which starts a new run.

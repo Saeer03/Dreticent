@@ -9,6 +9,15 @@
 [ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="7_npc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="9_game_over"]
+[ext_resource type="PackedScene" path="res://scenes/bubbles/hi_bubble.tscn" id="10_hi"]
+[ext_resource type="PackedScene" path="res://scenes/bubbles/question_bubble.tscn" id="11_question"]
+[ext_resource type="PackedScene" path="res://scenes/bubbles/small_bubble.tscn" id="12_small"]
+[ext_resource type="PackedScene" path="res://scenes/bubbles/phone_bubble.tscn" id="13_phone"]
+[ext_resource type="PackedScene" path="res://scenes/bubbles/phone_warning.tscn" id="14_warning"]
+[ext_resource type="Script" path="res://scripts/levels/phone_ringer.gd" id="15_ringer"]
+[ext_resource type="Script" path="res://scripts/levels/extras_spawner.gd" id="16_extras"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/headphones_pickup.tscn" id="17_headphones"]
+[ext_resource type="PackedScene" path="res://scenes/levels/quiet_zone.tscn" id="18_zone"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_script")
@@ -19,6 +28,10 @@ portrait_tile = ExtResource("3_portrait")
 landscape_tile = ExtResource("4_landscape")
 
 [node name="World" type="Node2D" parent="."]
+
+[node name="Zones" type="Node2D" parent="World"]
+
+[node name="Pickups" type="Node2D" parent="World"]
 
 [node name="NPCs" type="Node2D" parent="World"]
 
@@ -32,6 +45,19 @@ position = Vector2(180, 0)
 [node name="Spawner" type="Node" parent="."]
 script = ExtResource("6_spawner")
 npc_scene = ExtResource("7_npc")
+hi_bubble_scene = ExtResource("10_hi")
+question_bubble_scene = ExtResource("11_question")
+small_bubble_scene = ExtResource("12_small")
+
+[node name="PhoneRinger" type="Node" parent="."]
+script = ExtResource("15_ringer")
+warning_scene = ExtResource("14_warning")
+phone_bubble_scene = ExtResource("13_phone")
+
+[node name="Extras" type="Node" parent="."]
+script = ExtResource("16_extras")
+headphones_scene = ExtResource("17_headphones")
+quiet_zone_scene = ExtResource("18_zone")
 
 [node name="HUD" parent="." instance=ExtResource("8_hud")]
 

@@ -2,7 +2,8 @@ class_name Player
 extends Area2D
 ## Dr. Reticent. Walks forward on his own; the player steers him across the street by
 ## dragging (or arrows / WASD): left-right in portrait, up-down in landscape. Bubbles
-## report hits through [method receive_bubble]; he turns them into [signal bubble_hit].
+## report hits through [method receive_bubble]; unless his hood is up, he turns them
+## into [signal bubble_hit]. His skills live in the [PlayerSkills] child.
 ##
 ## Art: two 6-frame sheets per view (body + grayscale hoodie), frame order
 ## idle, walk_1, walk_2, hood_up, nod, game_over. Front view in portrait, side view
@@ -27,12 +28,17 @@ const ANIMS := {
 @export var hoodie_color: Color = Color(0.24, 0.27, 0.36)
 
 var config: GameConfig
+## Returns true for a screen position where a drag must not steer (the skill buttons).
+var drag_filter: Callable = func(_pos: Vector2) -> bool: return false
 
 var _alive: bool = true
 var _pending_drag: float = 0.0
+## Touch index of the finger that steers, or -1.
+var _drag_index: int = -1
 var _flash_tween: Tween
 var _animator := FrameAnimator.new(ANIMS)
 
+@onready var skills: PlayerSkills = $Skills
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 @onready var _visual: Node2D = $Visual
 @onready var _body: Sprite2D = $Visual/Body
@@ -53,6 +59,7 @@ func setup(p_config: GameConfig) -> void:
 	var circle := CircleShape2D.new()
 	circle.radius = config.player_hit_radius
 	_shape.shape = circle
+	skills.setup(config, $NodArea)
 
 
 ## Side view (landscape) or front view (portrait). Also keeps the art upright when
@@ -64,12 +71,22 @@ func set_side_view(side: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenDrag:
-		_pending_drag += (event as InputEventScreenDrag).relative.dot(_lateral_axis())
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed and _drag_index < 0 and not drag_filter.call(touch.position):
+			_drag_index = touch.index
+		elif not touch.pressed and touch.index == _drag_index:
+			_drag_index = -1
+	elif event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if drag.index == _drag_index:
+			_pending_drag += drag.relative.dot(_lateral_axis())
 
 
 func _process(delta: float) -> void:
 	_animator.advance(delta)
+	if _alive:
+		_play_state_anim()
 	_show_frame()
 	if not _alive or config == null:
 		_pending_drag = 0.0
@@ -81,11 +98,12 @@ func _process(delta: float) -> void:
 	position.y -= config.player_walk_speed * delta
 
 
-## Called by a bubble that touched the player. Returns true when it counted as a hit.
-func receive_bubble(talk_amount: float) -> bool:
-	if not _alive:
+## Called by a bubble that touched the player. Returns true when it counted as a hit
+## (false when the hood blocked it).
+func receive_bubble(bubble: Bubble) -> bool:
+	if not _alive or skills.is_hood_up():
 		return false
-	bubble_hit.emit(talk_amount)
+	bubble_hit.emit(bubble.talk_amount())
 	_flash()
 	return true
 
@@ -112,6 +130,15 @@ func _flash() -> void:
 	_visual.modulate = Color(1.0, 0.55, 0.55)
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_visual, "modulate", Color.WHITE, 0.25)
+
+
+func _play_state_anim() -> void:
+	if skills.is_hood_up():
+		_animator.play(&"hood_up")
+	elif skills.is_nodding():
+		_animator.play(&"nod")
+	else:
+		_animator.play(&"walk")
 
 
 func _play(anim: StringName) -> void:

@@ -45,3 +45,33 @@ func test_uncatchable_target_falls_back_to_direct_aim() -> void:
 	var dir := Aim.intercept(origin, 10.0, target, Vector2(0, 500))
 
 	assert_vector(dir).is_equal_approx(Vector2(0, 1), Vector2(0.0001, 0.0001))
+
+
+func test_turn_toward_is_limited_by_max_angle() -> void:
+	var dir := Aim.turn_toward(Vector2.RIGHT, Vector2.DOWN, deg_to_rad(30.0))
+
+	assert_float(rad_to_deg(Vector2.RIGHT.angle_to(dir))).is_equal_approx(30.0, 0.01)
+
+
+func test_turn_toward_reaches_target_when_close_enough() -> void:
+	var desired := Vector2.RIGHT.rotated(deg_to_rad(10.0))
+
+	var dir := Aim.turn_toward(Vector2.RIGHT, desired, deg_to_rad(30.0))
+
+	assert_vector(dir).is_equal_approx(desired, Vector2(0.0001, 0.0001))
+
+
+func test_fan_spreads_evenly_around_center() -> void:
+	var dirs := Aim.fan(Vector2.DOWN, 3, deg_to_rad(40.0))
+
+	assert_int(dirs.size()).is_equal(3)
+	assert_float(rad_to_deg(Vector2.DOWN.angle_to(dirs[0]))).is_equal_approx(-20.0, 0.01)
+	assert_vector(dirs[1]).is_equal_approx(Vector2.DOWN, Vector2(0.0001, 0.0001))
+	assert_float(rad_to_deg(Vector2.DOWN.angle_to(dirs[2]))).is_equal_approx(20.0, 0.01)
+
+
+func test_fan_of_one_is_the_center() -> void:
+	var dirs := Aim.fan(Vector2.UP, 1, deg_to_rad(40.0))
+
+	assert_int(dirs.size()).is_equal(1)
+	assert_vector(dirs[0]).is_equal_approx(Vector2.UP, Vector2(0.0001, 0.0001))

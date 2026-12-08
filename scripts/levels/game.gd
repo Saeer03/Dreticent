@@ -8,10 +8,15 @@ extends Node2D
 
 @onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
+@onready var _zones: Node2D = $World/Zones
+@onready var _pickups: Node2D = $World/Pickups
 @onready var _npcs: Node2D = $World/NPCs
 @onready var _bubbles: Node2D = $World/Bubbles
 @onready var _camera: Camera2D = $Camera2D
 @onready var _spawner: Spawner = $Spawner
+@onready var _phone_ringer: PhoneRinger = $PhoneRinger
+@onready var _extras: ExtrasSpawner = $Extras
+@onready var _hud: Hud = $HUD
 @onready var _street: StreetScroller = $Street
 @onready var _game_over: GameOverScreen = $GameOver
 
@@ -26,10 +31,15 @@ func _ready() -> void:
 	process_priority = 10
 	_config = GameManager.config
 	_view = RunView.new(_camera, _world)
+	var curve := DifficultyCurve.new(_config)
 	_player.setup(_config)
 	_player.bubble_hit.connect(GameManager.add_talk)
+	_player.drag_filter = _hud.is_over_control
+	_hud.setup(_player.skills)
 	_street.setup(_camera)
-	_spawner.setup(_config, _npcs, _bubbles, _player, _view)
+	_spawner.setup(_config, curve, _npcs, _bubbles, _zones, _player, _view)
+	_phone_ringer.setup(_config, curve, _bubbles, _player, _view)
+	_extras.setup(_config, _zones, _pickups, _view)
 	GameManager.run_ended.connect(_on_run_ended)
 	get_viewport().size_changed.connect(_apply_orientation)
 	_apply_orientation(true)

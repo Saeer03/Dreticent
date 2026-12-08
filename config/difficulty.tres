@@ -1,6 +1,41 @@
 [gd_resource type="Resource" script_class="GameConfig" format=3]
 
 [ext_resource type="Script" path="res://config/game_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://config/bubble_spec.gd" id="2_spec"]
+
+[sub_resource type="Resource" id="Resource_hi"]
+script = ExtResource("2_spec")
+speed = 127.0
+talk = 14.0
+radius = 9.0
+aim_spread_deg = 7.0
+nod_poppable = true
+
+[sub_resource type="Resource" id="Resource_question"]
+script = ExtResource("2_spec")
+speed = 72.0
+talk = 22.0
+radius = 13.0
+aim_spread_deg = 0.0
+nod_poppable = false
+lifetime = 6.5
+homing_deg_per_sec = 70.0
+
+[sub_resource type="Resource" id="Resource_small"]
+script = ExtResource("2_spec")
+speed = 105.0
+talk = 6.0
+radius = 6.0
+aim_spread_deg = 4.0
+nod_poppable = true
+
+[sub_resource type="Resource" id="Resource_phone"]
+script = ExtResource("2_spec")
+speed = 420.0
+talk = 18.0
+radius = 9.0
+aim_spread_deg = 0.0
+nod_poppable = true
 
 [resource]
 script = ExtResource("1_config")
@@ -15,18 +50,52 @@ camera_center_x_portrait = 180.0
 camera_lead_landscape = 330.0
 camera_center_x_landscape = 100.0
 talk_max = 100.0
+difficulty_ramp_time = 150.0
+npc_spawn_interval_start = 1.9
+npc_spawn_interval_end = 0.75
+npc_fire_interval_start = 2.6
+npc_fire_interval_end = 1.5
+bubble_speed_mult_start = 1.0
+bubble_speed_mult_end = 1.6
+unlock_question_at = 20.0
+unlock_group_at = 40.0
+unlock_phone_at = 60.0
+question_npc_weight = 0.35
+group_weight = 0.25
 first_spawn_delay = 1.2
-npc_spawn_interval = 1.7
 npc_spawn_margin = 50.0
 npc_left_x_range = Vector2(20, 50)
 npc_right_x_range = Vector2(310, 340)
 despawn_margin = 90.0
 npc_first_shot_delay = 0.35
-npc_fire_interval = 2.4
 npc_min_lead = 45.0
+npc_max_lead = 470.0
 npc_talk_frame_time = 0.3
-hi_speed = 127.0
-hi_talk = 14.0
-hi_aim_spread_deg = 7.0
-hi_radius = 10.0
+question_fire_interval_mult = 1.6
+group_size_min = 3
+group_size_max = 4
+group_spacing = 26.0
+group_burst_count = 3
+group_burst_spread_deg = 34.0
+group_fire_interval_mult = 1.3
+phone_interval_start = 9.0
+phone_interval_end = 4.5
+phone_warning_time = 0.9
+hi_bubble = SubResource("Resource_hi")
+question_bubble = SubResource("Resource_question")
+small_bubble = SubResource("Resource_small")
+phone_bubble = SubResource("Resource_phone")
+hood_duration = 2.0
+hood_cooldown = 6.0
+nod_radius = 46.0
+nod_cooldown = 1.5
+nod_pose_time = 0.25
+headphones_interval = 28.0
+headphones_interval_jitter = 6.0
+headphones_duration = 5.0
+headphones_radius = 14.0
+quiet_zone_interval = 34.0
+quiet_zone_interval_jitter = 8.0
+quiet_zone_length = 240.0
+quiet_zone_drain_per_sec = 14.0
 game_over_reveal_delay = 1.1

@@ -1,8 +1,8 @@
 class_name Npc
 extends Node2D
-## A chatty passer-by on a sidewalk. Once in view it fires [member bubble_scene] at the
-## player every few seconds while it is still ahead of him, and frees itself once it
-## is left behind. Lives in street space (its parent sits at the World origin).
+## A chatty passer-by on a sidewalk. Once in view it talks at the player following its
+## [TalkProfile] while he is within talking range ahead, stays quiet while he wears
+## headphones, and frees itself once left behind. Lives in street space.
 
 ## Cosmetic shirt colours, picked at random.
 const SHIRT_COLORS: Array[Color] = [
@@ -10,8 +10,6 @@ const SHIRT_COLORS: Array[Color] = [
 	Color("#7AC074"), Color("#B07AD0"), Color("#E08AB4"),
 ]
 
-## The bubble this NPC says.
-@export var bubble_scene: PackedScene
 ## Body sheets (2 frames: mouth closed, mouth open); one is picked at random.
 @export var body_variants: Array[Texture2D] = []
 
@@ -20,6 +18,7 @@ var config: GameConfig
 var _target: Node2D
 var _bubble_parent: Node
 var _view: RunView
+var _profile: TalkProfile
 var _active: bool = false
 var _shot_timer: float = 0.0
 var _mouth_timer: float = 0.0
@@ -37,11 +36,13 @@ func _ready() -> void:
 
 ## Injects what the NPC needs. [param bubble_parent] receives the fired bubbles and
 ## must share this NPC's street space.
-func setup(p_config: GameConfig, p_target: Node2D, p_bubble_parent: Node, p_view: RunView) -> void:
+func setup(p_config: GameConfig, p_target: Node2D, p_bubble_parent: Node, p_view: RunView,
+		p_profile: TalkProfile) -> void:
 	config = p_config
 	_target = p_target
 	_bubble_parent = p_bubble_parent
 	_view = p_view
+	_profile = p_profile
 
 
 func _process(delta: float) -> void:
@@ -60,17 +61,25 @@ func _process(delta: float) -> void:
 			_shot_timer = config.npc_first_shot_delay
 		return
 	_shot_timer -= delta
-	if _shot_timer <= 0.0 and position.y < _target.position.y - config.npc_min_lead:
+	if _shot_timer <= 0.0 and _in_talking_range() and not GameManager.is_talk_muted():
 		_fire()
-		_shot_timer = config.npc_fire_interval
+		_shot_timer = _profile.fire_interval
+
+
+func _in_talking_range() -> bool:
+	var lead := _target.position.y - position.y
+	return lead >= config.npc_min_lead and lead <= config.npc_max_lead
 
 
 func _fire() -> void:
-	var spread := deg_to_rad(randf_range(-config.hi_aim_spread_deg, config.hi_aim_spread_deg))
+	var spec := _profile.spec
+	var speed := spec.speed * _profile.speed_mult
 	var target_velocity := Vector2(0.0, -config.player_walk_speed)
-	var aim := Aim.intercept(position, config.hi_speed, _target.position, target_velocity).rotated(spread)
-	var bubble := bubble_scene.instantiate() as Bubble
-	_bubble_parent.add_child(bubble)
-	bubble.position = position
-	bubble.launch(aim, config.hi_speed, config.hi_talk, config.hi_radius, _view, config.despawn_margin)
+	var aim := Aim.intercept(position, speed, _target.position, target_velocity)
+	for dir in Aim.fan(aim, _profile.burst_count, _profile.burst_spread):
+		var jitter := deg_to_rad(randf_range(-spec.aim_spread_deg, spec.aim_spread_deg))
+		var bubble := _profile.bubble_scene.instantiate() as Bubble
+		_bubble_parent.add_child(bubble)
+		bubble.position = position
+		bubble.launch(dir.rotated(jitter), spec, _profile.speed_mult, _view, config.despawn_margin, _target)
 	_mouth_timer = config.npc_talk_frame_time

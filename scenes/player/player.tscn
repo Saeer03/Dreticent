@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/player_front_hoodie.png" id="3_front_hoodie"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/player_side_body.png" id="4_side_body"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/player_side_hoodie.png" id="5_side_hoodie"]
+[ext_resource type="Script" path="res://scripts/player/player_skills.gd" id="6_skills"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hiline"]
 bg_color = Color(1, 1, 1, 1)
@@ -25,6 +26,16 @@ side_hoodie = ExtResource("5_side_hoodie")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -6)
+
+[node name="NodArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NodArea"]
+
+[node name="Skills" type="Node" parent="."]
+script = ExtResource("6_skills")
 
 [node name="Visual" type="Node2D" parent="."]
 process_mode = 3

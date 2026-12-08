@@ -25,3 +25,20 @@ static func intercept(origin: Vector2, speed: float, target: Vector2, target_vel
 	if t <= 0.0:
 		return to_target.normalized()
 	return (to_target + target_velocity * t).normalized()
+
+
+## Turns [param current] towards [param desired] by at most [param max_angle] radians.
+static func turn_toward(current: Vector2, desired: Vector2, max_angle: float) -> Vector2:
+	var angle := current.angle_to(desired)
+	return current.rotated(clampf(angle, -max_angle, max_angle))
+
+
+## [param count] directions fanned evenly over [param spread] radians around [param center].
+static func fan(center: Vector2, count: int, spread: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if count <= 1:
+		out.append(center)
+		return out
+	for i in count:
+		out.append(center.rotated(lerpf(-spread * 0.5, spread * 0.5, float(i) / float(count - 1))))
+	return out

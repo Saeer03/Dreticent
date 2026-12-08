@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/npc.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/bubbles/hi_bubble.tscn" id="2_bubble"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npc/npc_a.png" id="3_a"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npc/npc_b.png" id="4_b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/npc/npc_c.png" id="5_c"]
@@ -9,7 +8,6 @@
 
 [node name="Npc" type="Node2D"]
 script = ExtResource("1_script")
-bubble_scene = ExtResource("2_bubble")
 body_variants = Array[Texture2D]([ExtResource("3_a"), ExtResource("4_b"), ExtResource("5_c")])
 
 [node name="Visual" type="Node2D" parent="."]

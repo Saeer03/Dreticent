@@ -7,6 +7,8 @@ const MOVE_LEFT := &"move_left"
 const MOVE_RIGHT := &"move_right"
 const MOVE_UP := &"move_up"
 const MOVE_DOWN := &"move_down"
+const SKILL_HOOD := &"skill_hood"
+const SKILL_NOD := &"skill_nod"
 
 
 static func ensure_defaults() -> void:
@@ -14,6 +16,8 @@ static func ensure_defaults() -> void:
 	_ensure(MOVE_RIGHT, [KEY_RIGHT, KEY_D])
 	_ensure(MOVE_UP, [KEY_UP, KEY_W])
 	_ensure(MOVE_DOWN, [KEY_DOWN, KEY_S])
+	_ensure(SKILL_HOOD, [KEY_Q, KEY_SPACE])
+	_ensure(SKILL_NOD, [KEY_E, KEY_F])
 
 
 ## Arrow/WASD direction on screen (not normalized per axis).
