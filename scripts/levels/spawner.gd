@@ -1,6 +1,6 @@
 class_name Spawner
 extends Node
-## Places NPCs on the sidewalks just above the top of the screen at a steady rhythm.
+## Places NPCs on the sidewalks just ahead of the visible area at a steady rhythm.
 
 @export var npc_scene: PackedScene
 
@@ -9,17 +9,17 @@ var config: GameConfig
 var _npc_parent: Node
 var _bubble_parent: Node
 var _target: Node2D
-var _camera: Camera2D
+var _view: RunView
 var _timer: float = 0.0
 
 
 func setup(p_config: GameConfig, p_npc_parent: Node, p_bubble_parent: Node,
-		p_target: Node2D, p_camera: Camera2D) -> void:
+		p_target: Node2D, p_view: RunView) -> void:
 	config = p_config
 	_npc_parent = p_npc_parent
 	_bubble_parent = p_bubble_parent
 	_target = p_target
-	_camera = p_camera
+	_view = p_view
 	_timer = config.first_spawn_delay
 
 
@@ -33,9 +33,9 @@ func _process(delta: float) -> void:
 
 
 func _spawn_npc() -> void:
-	var view := ViewBounds.of(_camera)
+	var view := _view.street_rect()
 	var side: Vector2 = config.npc_left_x_range if randf() < 0.5 else config.npc_right_x_range
 	var npc := npc_scene.instantiate() as Npc
-	npc.position = Vector2(randf_range(side.x, side.y), view.position.y - config.npc_spawn_margin_y)
-	npc.setup(config, _target, _bubble_parent, _camera)
+	npc.position = Vector2(randf_range(side.x, side.y), view.position.y - config.npc_spawn_margin)
+	npc.setup(config, _target, _bubble_parent, _view)
 	_npc_parent.add_child(npc)

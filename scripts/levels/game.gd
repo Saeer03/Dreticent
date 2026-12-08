@@ -1,10 +1,12 @@
 extends Node2D
-## The run scene: wires player, spawner, camera and UI together, follows the player
-## with the camera, and stages the "...hi" game over.
+## The run scene: wires player, spawner, camera and UI together, applies the screen
+## orientation (portrait: vertical street; landscape: side-scrolling street), follows
+## the player with the camera, and stages the "...hi" game over.
 ##
 ## Debug (debug builds only): pass `-- --debug-game-over-at=<seconds>` to force a
 ## game over at that time, for screenshots of the game over screen.
 
+@onready var _world: Node2D = $World
 @onready var _player: Player = $World/Player
 @onready var _npcs: Node2D = $World/NPCs
 @onready var _bubbles: Node2D = $World/Bubbles
@@ -14,6 +16,8 @@ extends Node2D
 @onready var _game_over: GameOverScreen = $GameOver
 
 var _config: GameConfig
+var _view: RunView
+var _landscape: bool = false
 var _debug_game_over_at: float = -1.0
 
 
@@ -21,12 +25,14 @@ func _ready() -> void:
 	# Runs after the player moves each frame, so the camera never lags a frame behind.
 	process_priority = 10
 	_config = GameManager.config
+	_view = RunView.new(_camera, _world)
 	_player.setup(_config)
 	_player.bubble_hit.connect(GameManager.add_talk)
 	_street.setup(_camera)
-	_spawner.setup(_config, _npcs, _bubbles, _player, _camera)
+	_spawner.setup(_config, _npcs, _bubbles, _player, _view)
 	GameManager.run_ended.connect(_on_run_ended)
-	_follow_player()
+	get_viewport().size_changed.connect(_apply_orientation)
+	_apply_orientation(true)
 	_read_debug_args()
 	GameManager.start_run()
 
@@ -38,8 +44,21 @@ func _process(_delta: float) -> void:
 		GameManager.add_talk(_config.talk_max)
 
 
+func _apply_orientation(force: bool = false) -> void:
+	var landscape := ScreenLayout.is_landscape(get_viewport().get_visible_rect().size)
+	if landscape == _landscape and not force:
+		return
+	_landscape = landscape
+	_world.rotation = ScreenLayout.world_rotation(landscape)
+	_street.set_landscape(landscape)
+	_player.set_side_view(landscape)
+	_follow_player()
+
+
 func _follow_player() -> void:
-	_camera.position = Vector2(540.0, _player.position.y - _config.camera_player_offset_y)
+	var lead := _config.camera_lead_landscape if _landscape else _config.camera_lead_portrait
+	var center_x := _config.camera_center_x_landscape if _landscape else _config.camera_center_x_portrait
+	_camera.global_position = _world.to_global(Vector2(center_x, _player.position.y - lead))
 
 
 func _on_run_ended(final_score: int) -> void:

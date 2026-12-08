@@ -1,31 +1,49 @@
 class_name Player
 extends Area2D
-## Dr. Reticent. Walks up the street on his own; the player steers him left and right
-## by dragging a finger (or arrow keys / A-D on PC). Bubbles report hits through
-## [method receive_bubble]; the player turns them into [signal bubble_hit].
+## Dr. Reticent. Walks forward on his own; the player steers him across the street by
+## dragging (or arrows / WASD): left-right in portrait, up-down in landscape. Bubbles
+## report hits through [method receive_bubble]; he turns them into [signal bubble_hit].
+##
+## Art: two 6-frame sheets per view (body + grayscale hoodie), frame order
+## idle, walk_1, walk_2, hood_up, nod, game_over. Front view in portrait, side view
+## (facing right) in landscape.
 
 ## A bubble got through. The game scene forwards this to the Talk Meter.
 signal bubble_hit(talk_amount: float)
 
+const ANIMS := {
+	&"idle": {"frames": [0], "fps": 1.0, "loop": true},
+	&"walk": {"frames": [1, 2], "fps": 6.0, "loop": true},
+	&"hood_up": {"frames": [3], "fps": 1.0, "loop": true},
+	&"nod": {"frames": [4], "fps": 1.0, "loop": false},
+	&"game_over": {"frames": [5], "fps": 1.0, "loop": false},
+}
+
+@export var front_body: Texture2D
+@export var front_hoodie: Texture2D
+@export var side_body: Texture2D
+@export var side_hoodie: Texture2D
 ## Tint applied to the grayscale hoodie layer (skins).
 @export var hoodie_color: Color = Color(0.24, 0.27, 0.36)
 
 var config: GameConfig
 
 var _alive: bool = true
-var _pending_drag_x: float = 0.0
+var _pending_drag: float = 0.0
 var _flash_tween: Tween
+var _animator := FrameAnimator.new(ANIMS)
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 @onready var _visual: Node2D = $Visual
-@onready var _body: AnimatedSprite2D = $Visual/Body
-@onready var _hoodie: AnimatedSprite2D = $Visual/Hoodie
+@onready var _body: Sprite2D = $Visual/Body
+@onready var _hoodie: Sprite2D = $Visual/Hoodie
 @onready var _hi_line: Control = $Visual/HiLine
 
 
 func _ready() -> void:
 	_hoodie.self_modulate = hoodie_color
 	_hi_line.hide()
+	set_side_view(false)
 	_play(&"walk")
 
 
@@ -37,18 +55,28 @@ func setup(p_config: GameConfig) -> void:
 	_shape.shape = circle
 
 
+## Side view (landscape) or front view (portrait). Also keeps the art upright when
+## the street is rotated.
+func set_side_view(side: bool) -> void:
+	_body.texture = side_body if side else front_body
+	_hoodie.texture = side_hoodie if side else front_hoodie
+	_visual.global_rotation = 0.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
-		_pending_drag_x += (event as InputEventScreenDrag).relative.x
+		_pending_drag += (event as InputEventScreenDrag).relative.dot(_lateral_axis())
 
 
 func _process(delta: float) -> void:
+	_animator.advance(delta)
+	_show_frame()
 	if not _alive or config == null:
-		_pending_drag_x = 0.0
+		_pending_drag = 0.0
 		return
-	var dx := _pending_drag_x * config.player_drag_sensitivity
-	dx += Input.get_axis(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT) * config.player_keyboard_speed * delta
-	_pending_drag_x = 0.0
+	var dx := _pending_drag * config.player_drag_sensitivity
+	dx += InputActions.screen_vector().dot(_lateral_axis()) * config.player_keyboard_speed * delta
+	_pending_drag = 0.0
 	position.x = clampf(position.x + dx, config.player_min_x, config.player_max_x)
 	position.y -= config.player_walk_speed * delta
 
@@ -74,6 +102,10 @@ func play_game_over() -> void:
 	tween.tween_property(_hi_line, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func _lateral_axis() -> Vector2:
+	return ScreenLayout.lateral_axis(get_parent().global_rotation)
+
+
 func _flash() -> void:
 	if _flash_tween:
 		_flash_tween.kill()
@@ -83,5 +115,11 @@ func _flash() -> void:
 
 
 func _play(anim: StringName) -> void:
-	_body.play(anim)
-	_hoodie.play(anim)
+	_animator.play(anim)
+	_show_frame()
+
+
+func _show_frame() -> void:
+	var f := _animator.frame()
+	_body.frame = f
+	_hoodie.frame = f

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/bubbles/bubble.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/bubbles/bubble_hi.svg" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bubbles/bubble_hi.png" id="2_tex"]
 
 [node name="HiBubble" type="Area2D"]
 collision_layer = 2
@@ -12,4 +12,3 @@ script = ExtResource("1_script")
 texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -6)
