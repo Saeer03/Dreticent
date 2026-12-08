@@ -1,0 +1,46 @@
+; Engine configuration file.
+; Edit through Project > Project Settings where possible.
+
+config_version=5
+
+[application]
+
+config/name="Dreticent"
+config/description="Stay silent in a noisy city for as long as you can."
+run/main_scene="res://scenes/levels/game.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/sprites/icon.svg"
+
+[autoload]
+
+GameManager="*res://scripts/autoload/game_manager.gd"
+
+[display]
+
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=540
+window/size/window_height_override=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[layer_names]
+
+2d_physics/layer_1="player"
+2d_physics/layer_2="bubbles"
+2d_physics/layer_3="zones"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.16, 0.17, 0.2, 1)

@@ -25,3 +25,15 @@ framework:
 # here. `/project-settings --local <key>=<value>` writes there; `/project-settings <key>=<value>`
 # edits this file. See `.claude/docs/config-resolution.md` for the full
 # precedence order.
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  rendering: "Compatibility"   # required for the web export; also the broadest mobile support
+  code_root: "scripts"         # Dreticent keeps scripts/, scenes/, config/ at the repo root
+  test_root: "tests"
+
+specialists:
+  code: "godot-gdscript-specialist"
+  ui: "godot-specialist"

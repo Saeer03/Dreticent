@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/game.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/levels/street_scroller.gd" id="2_street"]
+[ext_resource type="Texture2D" path="res://assets/sprites/levels/street_tile.svg" id="3_tile"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/levels/spawner.gd" id="5_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/npc/npc.tscn" id="6_npc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over.tscn" id="8_game_over"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Street" type="Node2D" parent="."]
+script = ExtResource("2_street")
+tile_texture = ExtResource("3_tile")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="NPCs" type="Node2D" parent="World"]
+
+[node name="Player" parent="World" instance=ExtResource("4_player")]
+position = Vector2(540, 0)
+
+[node name="Bubbles" type="Node2D" parent="World"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Spawner" type="Node" parent="."]
+script = ExtResource("5_spawner")
+npc_scene = ExtResource("6_npc")
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="GameOver" parent="." instance=ExtResource("8_game_over")]

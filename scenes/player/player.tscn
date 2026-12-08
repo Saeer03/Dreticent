@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_idle.svg" id="2_body_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_walk_1.svg" id="3_body_walk_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_walk_2.svg" id="4_body_walk_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_hood_up.svg" id="5_body_hood_up"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_nod.svg" id="6_body_nod"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/body_game_over.svg" id="7_body_game_over"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_idle.svg" id="8_hoodie_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_walk_1.svg" id="9_hoodie_walk_1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_walk_2.svg" id="10_hoodie_walk_2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_hood_up.svg" id="11_hoodie_hood_up"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_nod.svg" id="12_hoodie_nod"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/hoodie_game_over.svg" id="13_hoodie_game_over"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_body"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_body_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_body_walk_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_body_walk_2")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_body_hood_up")
+}],
+"loop": true,
+"name": &"hood_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_body_nod")
+}],
+"loop": false,
+"name": &"nod",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_body_game_over")
+}],
+"loop": false,
+"name": &"game_over",
+"speed": 5.0
+}]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hoodie"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_hoodie_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_hoodie_walk_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_hoodie_walk_2")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_hoodie_hood_up")
+}],
+"loop": true,
+"name": &"hood_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_hoodie_nod")
+}],
+"loop": false,
+"name": &"nod",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_hoodie_game_over")
+}],
+"loop": false,
+"name": &"game_over",
+"speed": 5.0
+}]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hiline"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.17, 0.17, 0.2, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[node name="Player" type="Area2D"]
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -10)
+
+[node name="Visual" type="Node2D" parent="."]
+process_mode = 3
+
+[node name="Body" type="AnimatedSprite2D" parent="Visual"]
+sprite_frames = SubResource("SpriteFrames_body")
+animation = &"walk"
+
+[node name="Hoodie" type="AnimatedSprite2D" parent="Visual"]
+sprite_frames = SubResource("SpriteFrames_hoodie")
+animation = &"walk"
+
+[node name="HiLine" type="Label" parent="Visual"]
+offset_left = -140.0
+offset_top = -260.0
+offset_right = 140.0
+offset_bottom = -145.0
+theme_override_colors/font_color = Color(0.17, 0.17, 0.2, 1)
+theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_hiline")
+text = "...hi"
+horizontal_alignment = 1
+vertical_alignment = 1
